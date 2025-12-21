@@ -1,0 +1,22 @@
+# Python garbage
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+venv/
+env/
+.env
+
+# Node.js (if you add a web frontend later)
+node_modules/
+dist/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Output logs (don't upload scan results to GitHub!)
+output/*
+!output/.gitkeep
