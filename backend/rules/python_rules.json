@@ -1,0 +1,28 @@
+[
+  {
+    "id": "PY-PICKLE-DESERIALIZATION",
+    "severity": "HIGH",
+    "languages": [
+      ".py"
+    ],
+    "patterns": [
+      "pickle\\.load\\(",
+      "cPickle\\.load\\("
+    ],
+    "description": "Insecure deserialization detected. This allows Remote Code Execution (RCE).",
+    "remediation": "Use JSON or HMAC signatures to verify data integrity."
+  },
+  {
+    "id": "PY-EVAL-INJECTION",
+    "severity": "CRITICAL",
+    "languages": [
+      ".py"
+    ],
+    "patterns": [
+      "eval\\(",
+      "exec\\("
+    ],
+    "description": "Dynamic code execution detected. User input in eval() leads to RCE.",
+    "remediation": "Avoid eval(). Use ast.literal_eval() if strictly necessary."
+  }
+]

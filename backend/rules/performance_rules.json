@@ -1,0 +1,31 @@
+[
+  {
+    "id": "PERF-N-PLUS-1",
+    "severity": "MEDIUM",
+    "languages": [
+      ".py",
+      ".js"
+    ],
+    "patterns": [
+      "for .* in .*:",
+      "\\.objects\\.get\\(",
+      "await .*\\.findUnique"
+    ],
+    "description": "Potential N+1 query problem in loop.",
+    "remediation": "Use select_related, prefetch_related, or batching."
+  },
+  {
+    "id": "CODE-DEAD",
+    "severity": "LOW",
+    "languages": [
+      "*"
+    ],
+    "patterns": [
+      "TODO:",
+      "FIXME:",
+      "console\\.log\\("
+    ],
+    "description": "Technical debt or debug code detected.",
+    "remediation": "Review and remove before production."
+  }
+]

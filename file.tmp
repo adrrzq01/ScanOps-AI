@@ -1,0 +1,143 @@
+--- /dev/null
++++ /home/testuser/VulnSight_Project/PROJECT_REPORT.md
+@@ -0,0 +1,146 @@
++# ScanOps AI (VulnSight) - Project Report
++
++## 1. Executive Summary
++ScanOps AI (internally referenced as VulnSight) is a comprehensive offensive security platform designed to automate vulnerability assessment, code auditing, and penetration testing. It combines traditional security tools (Nmap, static analysis, exploit scripts) with modern Generative AI (Google Gemini) to provide actionable insights, risk scoring, and remediation strategies.
++
++The system operates in three distinct modes:
++1.  **Network Reconnaissance**: Infrastructure scanning and service enumeration.
++2.  **Code Audit**: Static Application Security Testing (SAST) and Software Composition Analysis (SCA).
++3.  **Active Exploitation**: Dynamic Application Security Testing (DAST) and Red Teaming simulations.
++
++---
++
++## 2. System Architecture
++The application follows a decoupled Client-Server architecture:
++
++*   **Frontend**: A React.js Single Page Application (SPA) providing a dashboard for controlling scans, viewing logs, and interacting with the AI.
++*   **Backend**: A Flask (Python) REST API that manages authentication, orchestrates scanners, executes exploits, and interfaces with the database.
++*   **Database**: SQLite (`vuln_logs.db`) for storing scan results, vulnerability logs, and user credentials.
++*   **AI Engine**: Integrated with Google Gemini API (`gemini-2.0-flash`) for intelligent log analysis, code review, and chat assistance.
++*   **Authentication**: JWT (JSON Web Token) based authentication with bcrypt password hashing.
++
++---
++
++## 3. Detailed Feature Breakdown
++
++### 3.1 Mode 1: Network Reconnaissance
++This mode focuses on external infrastructure analysis using the `PortScanner` module.
++
++*   **Host Discovery**: Uses ICMP/Ping scans to verify target availability.
++*   **Port Scanning**: Scans TCP ports (default 1-1000) to identify open services.
++*   **Service Version Detection**: Identifies the specific software and version running on open ports (e.g., Apache 2.4.41).
++*   **OS Detection**: Attempts to fingerprint the operating system of the target.
++*   **UDP Scanning**: Checks top 20 common UDP ports.
++*   **Vulnerability Scripts**: Executes Nmap scripting engine (NSE) scripts for known vulnerabilities.
++
++### 3.2 Mode 2: Code Audit (SAST & SCA)
++This mode analyzes source code and artifacts for security flaws without executing the application.
++
++*   **Universal Scanner**: A rule-based engine that scans file content against defined security patterns (JSON rules).
++    *   **Secrets Detection**: Finds hardcoded AWS keys, API tokens, and passwords.
++    *   **Insecure Functions**: Detects dangerous calls like `eval()`, `pickle.load()`, or `dangerouslySetInnerHTML`.
++*   **Dependency Scanner (SCA)**: Parses `requirements.txt` to identify Python packages with known vulnerabilities (CVEs).
++*   **Android Scanner**: Specialized analysis for Mobile Apps (`.apk`).
++    *   **Decompilation**: Uses `jadx` to extract source code from APKs.
++    *   **Manifest Analysis**: Checks `AndroidManifest.xml` for dangerous permissions (e.g., SMS, Location) and debuggable flags.
++    *   **Code Analysis**: Scans decompiled Java/Kotlin code for insecure WebViews and file permissions.
++*   **Complexity Scanner**: Calculates Cyclomatic Complexity for Python files to identify hard-to-maintain code.
++*   **License Scanner**: Audits project licenses (LICENSE files, `package.json`) to ensure legal compliance.
++*   **Repo Cloner**: Utility to clone remote Git repositories for local analysis.
++
++### 3.3 Mode 3: Active Exploitation (Red Teaming)
++This mode simulates real-world attacks against a running web application (DAST).
++
++*   **SQL Injection (SQLi)**:
++    *   **Error-Based**: Injects quotes and special characters to trigger database errors.
++    *   **Boolean-Blind**: Infers data by analyzing response content length variations.
++    *   **Union-Based**: Attempts to retrieve data from other tables using UNION operators.
++    *   **Time-Based**: Injects sleep commands to measure response delays.
++*   **Cross-Site Scripting (XSS)**:
++    *   **Reflected XSS**: Injects polyglot payloads into URL parameters.
++    *   **DOM XSS**: Checks for client-side sinks like `innerHTML` or `document.write`.
++*   **Directory Busting**: Brute-forces common hidden paths (e.g., `/admin`, `/backup`, `/.env`, `/.git`).
++*   **Authentication Bruteforce**:
++    *   **Form-Based**: Attempts login on HTML forms using default credentials.
++    *   **Basic Auth**: Attacks HTTP Basic Authentication headers.
++    *   **API Keys**: Fuzzes headers (e.g., `X-API-Key`, `Authorization`) with common test keys.
++*   **Additional Modules**: The architecture supports Command Injection, Path Traversal, CSRF, SSRF, IDOR, and JWT testing.
++
++### 3.4 AI Capabilities (Gemini Integration)
++The `AIEngine` leverages Generative AI to enhance security operations.
++
++*   **Log Analysis**: Aggregates scan logs and acts as a virtual CISO to provide:
++    *   Executive Summaries.
++    *   Risk Scores (0-100).
++    *   Prioritized Remediation Steps.
++*   **Code Review**: Accepts code snippets via API and returns a structured security assessment (Severity, Explanation, Secure Fix).
++*   **Chat Assistant**: Context-aware chat interface ("ScanOps AI") for interactive security queries.
++
++---
++
++## 4. Technical Specifications
++
++### Backend (`/backend`)
++*   **Framework**: Flask
++*   **Security**: `flask-bcrypt` (Hashing), `flask-jwt-extended` (Tokens), `flask-cors`.
++*   **Tools**: `python-nmap`, `requests`, `rich` (Console output).
++*   **Endpoints**:
++    *   `/auth/*`: Login/Register.
++    *   `/api/scan`: Network scanning.
++    *   `/api/audit`: Static analysis.
++    *   `/api/attack`: Dynamic exploitation.
++    *   `/api/analyze/*`: AI features.
++    *   `/api/logs`: Log management.
++
++### Frontend (`/frontend`)
++*   **Framework**: React (Vite)
++*   **State Management**: Context API (`AuthContext`).
++*   **Styling**: Dynamic theming (Dark/Light mode).
++*   **Key Components**:
++    *   `Dashboard`: Main control center.
++    *   `CodeAuditPanel`: Interface for file/repo selection.
++    *   `RedTeamConsole`: Interface for attack configuration.
++
++### Database
++*   **Schema**:
++    *   `users`: `username`, `password` (hashed).
++    *   `logs`: `id`, `scan_type`, `target`, `result`, `severity`, `timestamp`.
++
++---
++
++## 5. Security Rules & Patterns
++The system uses extensible JSON-based rules for detection.
++
++**Example Python Rules:**
++*   **Pickle Deserialization**: Detects `pickle.load()` (High Severity).
++*   **Eval Injection**: Detects `eval()` or `exec()` (Critical Severity).
++
++**Example Secrets Rules:**
++*   **AWS Keys**: Regex pattern `AKIA[0-9A-Z]{16}`.
++
++**Example Performance Rules:**
++*   **N+1 Queries**: Detects loops containing database calls.
++*   **Dead Code**: Detects `TODO`, `FIXME`, or debug prints.
++
++---
++
++## 6. Workflow
++1.  **Operator Login**: User authenticates via the Dashboard.
++2.  **Target Selection**: User selects a mode (Scan, Audit, or Attack) and provides a target (IP, URL, or File Path).
++3.  **Execution**: Backend receives the request, initializes the appropriate scanner/exploit class, and performs the operation.
++4.  **Logging**: Findings are printed to the server console (Rich text) and saved to the SQLite database.
++5.  **Visualization**: Frontend polls for logs and displays them in a table.
++6.  **AI Insight**: User clicks "Run AI Risk Analysis" to send logs to Gemini for a high-level report.
++7.  **Reporting**: User generates a PDF report summarizing findings and AI insights.
++```
+
+<!--
+[PROMPT_SUGGESTION]How can I add a new rule to the Universal Scanner to detect hardcoded passwords in configuration files?[/PROMPT_SUGGESTION]
+[PROMPT_SUGGESTION]Can you explain how to deploy this application using Docker?[/PROMPT_SUGGESTION]
+-->

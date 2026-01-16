@@ -19,4 +19,7 @@ Thumbs.db
 
 # Output logs (don't upload scan results to GitHub!)
 output/*
-!output/.gitkeep
+!output/.gitkeepbackend/temp_clones/
+__pycache__/
+*.db
+.env

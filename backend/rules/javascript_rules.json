@@ -1,0 +1,18 @@
+[
+  {
+    "id": "JS-DANGEROUS-HTML",
+    "severity": "MEDIUM",
+    "languages": [
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx"
+    ],
+    "patterns": [
+      "dangerouslySetInnerHTML",
+      "\\.innerHTML\\s*="
+    ],
+    "description": "Potential Cross-Site Scripting (XSS) vector via direct DOM manipulation.",
+    "remediation": "Use textContent or a sanitization library like DOMPurify."
+  }
+]
